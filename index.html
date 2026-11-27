@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaniGuard — Apna Field Voice Companion</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #fffdf9;
+      --soft: #efeae1;
+      --ink: #1b1817;
+      --muted: #59524e;
+      --line: #dfd7ca;
+      --burgundy: #541729;
+      --burgundy-soft: #f8ecef;
+      --forest: #1f5c38;
+      --forest-soft: #e9f5ee;
+      --amber: #8a4608;
+      --amber-soft: #fef3e2;
+      --crimson: #991b22;
+      --crimson-soft: #fdecec;
+      --scale: 1;
+    }
+
+    body.large-text {
+      --scale: 1.12;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: calc(15px * var(--scale));
+      background:
+        radial-gradient(circle at 85% 5%, rgba(84, 23, 41, 0.07), transparent 40%),
+        radial-gradient(circle at 10% 90%, rgba(31, 92, 56, 0.06), transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 18px 12px 32px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 450px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(27, 24, 23, 0.07);
+      overflow: hidden;
+      align-self: flex-start;
+    }
+
+    .top {
+      padding: 16px 18px 14px;
+      background: linear-gradient(180deg, #fffefb 0%, #faf6ef 100%);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: calc(1.12rem * var(--scale));
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--burgundy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: calc(0.68rem * var(--scale));
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      border: 1px solid rgba(31, 92, 56, 0.18);
+    }
+
+    .brand p {
+      font-size: calc(0.78rem * var(--scale));
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .top-tools {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: calc(0.82rem * var(--scale));
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.08s ease;
+    }
+
+    .btn:hover { background: var(--soft); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-mini {
+      padding: 6px 9px;
+      font-size: calc(0.75rem * var(--scale));
+      border-radius: 9px;
+    }
+
+    .content {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .label {
+      display: block;
+      font-size: calc(0.72rem * var(--scale));
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    select, textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: calc(0.9rem * var(--scale));
+      font-family: inherit;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    select:focus, textarea:focus, input[type="text"]:focus {
+      outline: 2px solid rgba(84, 23, 41, 0.22);
+      border-color: var(--burgundy);
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+      line-height: 1.42;
+    }
+
+    .primary-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+    }
+
+    .big-action {
+      border-radius: 15px;
+      padding: 13px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.08s ease, filter 0.14s ease;
+    }
+
+    .big-action:active { transform: scale(0.98); }
+
+    .big-speak {
+      background: var(--burgundy);
+      color: #ffffff;
+    }
+
+    .big-speak:hover { filter: brightness(1.07); }
+
+    .big-speak.listening {
+      background: var(--crimson);
+    }
+
+    .big-check {
+      background: var(--soft);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .big-check:hover { background: #e6dfd3; }
+
+    .big-title {
+      font-size: calc(0.94rem * var(--scale));
+      font-weight: 700;
+    }
+
+    .big-sub {
+      font-size: calc(0.72rem * var(--scale));
+      opacity: 0.88;
+    }
+
+    .wave-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: calc(0.76rem * var(--scale));
+      color: var(--muted);
+    }
+
+    .bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 18px;
+    }
+
+    .bars span {
+      width: 3.5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--burgundy);
+      opacity: 0.35;
+      transition: height 0.12s ease, opacity 0.12s ease;
+    }
+
+    .bars.active span {
+      opacity: 1;
+    }
+
+    .alert-box {
+      display: none;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid #f4b8bd;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: calc(0.85rem * var(--scale));
+      line-height: 1.4;
+    }
+
+    .alert-box.show { display: block; }
+
+    .clarify-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid #f2cf94;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: calc(0.84rem * var(--scale));
+    }
+
+    .clarify-box.show { display: flex; }
+
+    .row-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brief-card {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--burgundy);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .brief-msg {
+      font-size: calc(0.88rem * var(--scale));
+      line-height: 1.45;
+    }
+
+    .correction-trace {
+      display: none;
+      background: #ffffff;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: calc(0.76rem * var(--scale));
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .correction-trace.show { display: block; }
+
+    .correction-trace del {
+      color: var(--crimson);
+      margin-right: 4px;
+    }
+
+    .correction-trace ins {
+      color: var(--forest);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .input-panel {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: calc(0.74rem * var(--scale));
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: var(--burgundy-soft);
+      border-color: rgba(84, 23, 41, 0.25);
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: calc(0.73rem * var(--scale));
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .tag-pin {
+      font-size: calc(0.67rem * var(--scale));
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--burgundy-soft);
+      color: var(--burgundy);
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: calc(0.87rem * var(--scale));
+      line-height: 1.42;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-left: 10px;
+      border-left: 2px solid var(--line);
+    }
+
+    .done-btn {
+      border: 1px solid var(--line);
+      background: var(--forest-soft);
+      color: var(--forest);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: calc(0.72rem * var(--scale));
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: calc(0.83rem * var(--scale));
+    }
+  </style>
+</head>
+<body>
+  <main class="shell" aria-label="VaniGuard field companion">
+    <header class="top">
+      <div class="brand">
+        <h1>VaniGuard <span class="badge">Zero-Key Field Tool</span></h1>
+        <p>Aasan voice yaad-dahani aur clash check</p>
+      </div>
+      <div class="top-tools">
+        <button id="fontBtn" class="btn btn-mini" type="button" title="Toggle larger text">A+</button>
+        <button id="muteBtn" class="btn btn-mini" type="button">Voice: ON</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div>
+        <label class="label" for="jobSelect">Aaj Ka Kaam / Site</label>
+        <select id="jobSelect">
+          <option value="soni">Soni ji bedroom and inverter line</option>
+          <option value="sharma">Sharma ji main meter check (Sab clear)</option>
+        </select>
+      </div>
+
+      <div class="primary-grid">
+        <button id="speakBtn" class="big-action big-speak" type="button">
+          <span class="big-title">Bol Kar Jodein</span>
+          <span class="big-sub">Hinglish mein naya update ya badlav</span>
+        </button>
+        <button id="checkBtn" class="big-action big-check" type="button">
+          <span class="big-title">Pre-Work Check</span>
+          <span class="big-sub">Kaam se pehle 2 line sunen</span>
+        </button>
+      </div>
+
+      <div class="wave-strip">
+        <span id="statusLabel">Tayyar — bolein ya neeche sample dabayein.</span>
+        <div id="waveBars" class="bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div id="conflictBanner" class="alert-box" role="alert"></div>
+
+      <div id="clarifyBox" class="clarify-box">
+        <div id="clarifyPrompt"></div>
+        <input id="clarifyField" type="text" placeholder="Sahi baat likhein ya confirm karein..." />
+        <div class="row-btns">
+          <button id="clarifyConfirm" class="btn btn-mini" style="background:#541729;color:#fff;border-color:#541729;" type="button">Confirm &amp; Save</button>
+          <button id="clarifyCancel" class="btn btn-mini" type="button">Chhod Dein</button>
+        </div>
+      </div>
+
+      <section class="brief-card" aria-label="Briefing and self-correction view">
+        <span class="label">Pre-Work / Voice Jawab</span>
+        <p id="briefText" class="brief-msg">
+          Kal subah 9:30 AM aana hai aur right switchboard ke peeche inverter wire mat kaatna. Changeover switch abhi confirm nahi hua.
+        </p>
+        <div id="correctionBox" class="correction-trace" style="margin-top:8px;"></div>
+      </section>
+
+      <section class="input-panel" aria-label="Transcript editor and presets">
+        <div class="panel-head">
+          <span class="label" style="margin:0;">Transcript / Type &amp; Sudhar</span>
+          <div class="row-btns">
+            <button id="undoBtn" class="btn btn-mini" type="button">Undo</button>
+            <button id="applyBtn" class="btn btn-mini" type="button">Update Lagayein</button>
+          </div>
+        </div>
+        <textarea id="transcriptArea" placeholder="Yahan boli gayi baat aati hai; aap likh ya edit bhi kar sakte hain..."></textarea>
+        <div class="chips">
+          <button class="chip" type="button" data-sample="soni">Soni ji + 9:30 AM badlav</button>
+          <button class="chip" type="button" data-sample="conflict">Timing clash: Kal dopahar 2 baje</button>
+          <button class="chip" type="button" data-sample="uncertain">Unclear switch baat</button>
+        </div>
+      </section>
+
+      <section class="cards" aria-label="Structured notes">
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Do-Not Rules (Kya Nahi Karna)</span>
+            <span class="tag-pin">Suraksha</span>
+          </div>
+          <ul id="rulesUl"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Schedule Shifts (Samay Badlav)</span>
+          </div>
+          <ul id="shiftsUl"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Pending Confirmations (Baaki Jaanch)</span>
+          </div>
+          <ul id="pendingUl"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const state = {
+      muted: false,
+      largeText: false,
+      activeJob: "soni",
+      history: [],
+      jobs: {
+        soni: {
+          title: "Soni ji bedroom and inverter line",
+          rules: [
+            "Soni ji ke bedroom mein right switchboard ke peeche inverter wire mat kaatna."
+          ],
+          shifts: [
+            "Kal subah 9:30 AM"
+          ],
+          pending: [
+            "Changeover switch confirmation pending"
+          ],
+          briefing: "Kal subah 9:30 AM aana hai aur right switchboard ke peeche inverter wire mat kaatna. Changeover switch abhi confirm nahi hua.",
+          correction: null
+        },
+        sharma: {
+          title: "Sharma ji main meter check",
+          rules: [],
+          shifts: [],
+          pending: [],
+          briefing: "Sab clear hai — koi warning, timing badlav ya pending jaanch nahi hai.",
+          correction: null
+        }
+      }
+    };
+
+    const jobSelect = document.getElementById("jobSelect");
+    const speakBtn = document.getElementById("speakBtn");
+    const checkBtn = document.getElementById("checkBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const fontBtn = document.getElementById("fontBtn");
+    const statusLabel = document.getElementById("statusLabel");
+    const waveBars = document.getElementById("waveBars");
+    const conflictBanner = document.getElementById("conflictBanner");
+    const clarifyBox = document.getElementById("clarifyBox");
+    const clarifyPrompt = document.getElementById("clarifyPrompt");
+    const clarifyField = document.getElementById("clarifyField");
+    const clarifyConfirm = document.getElementById("clarifyConfirm");
+    const clarifyCancel = document.getElementById("clarifyCancel");
+    const briefText = document.getElementById("briefText");
+    const correctionBox = document.getElementById("correctionBox");
+    const transcriptArea = document.getElementById("transcriptArea");
+    const applyBtn = document.getElementById("applyBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const rulesUl = document.getElementById("rulesUl");
+    const shiftsUl = document.getElementById("shiftsUl");
+    const pendingUl = document.getElementById("pendingUl");
+
+    let waveTimer = null;
+
+    function setWaveActive(active) {
+      clearInterval(waveTimer);
+      const spans = waveBars.querySelectorAll("span");
+      if (!active) {
+        waveBars.classList.remove("active");
+        spans.forEach(s => { s.style.height = "5px"; });
+        return;
+      }
+      waveBars.classList.add("active");
+      waveTimer = setInterval(() => {
+        spans.forEach(s => {
+          s.style.height = `${Math.floor(5 + Math.random() * 13)}px`;
+        });
+      }, 130);
+    }
+
+    function esc(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function speakOut(text) {
+      briefText.textContent = text;
+      if (state.muted || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "hi-IN";
+      utter.onstart = () => setWaveActive(true);
+      utter.onend = () => setWaveActive(false);
+      utter.onerror = () => setWaveActive(false);
+      window.speechSynthesis.speak(utter);
+    }
+
+    function showConflict(msg) {
+      if (!msg) {
+        conflictBanner.textContent = "";
+        conflictBanner.classList.remove("show");
+        return;
+      }
+      conflictBanner.textContent = "Clash / Conflict Alert: " + msg;
+      conflictBanner.classList.add("show");
+    }
+
+    function snapshotJob() {
+      const job = state.jobs[state.activeJob];
+      state.history.push({
+        jobId: state.activeJob,
+        data: JSON.parse(JSON.stringify(job))
+      });
+      if (state.history.length > 15) state.history.shift();
+    }
+
+    function render() {
+      const job = state.jobs[state.activeJob];
+
+      rulesUl.innerHTML = job.rules.length
+        ? job.rules.map(r => `<li class="item-row"><span>${esc(r)}</span></li>`).join("")
+        : `<li class="empty">Koi suraksha niyam darj nahi hai.</li>`;
+
+      shiftsUl.innerHTML = job.shifts.length
+        ? job.shifts.map(s => `<li class="item-row"><span>${esc(s)}</span></li>`).join("")
+        : `<li class="empty">Koi naya samay badlav nahi hai.</li>`;
+
+      pendingUl.innerHTML = job.pending.length
+        ? job.pending.map((p, idx) => `
+            <li class="item-row">
+              <span>${esc(p)}</span>
+              <button class="done-btn" type="button" data-done="${idx}">Ho Gaya</button>
+            </li>
+          `).join("")
+        : `<li class="empty">Koi pending kaam baaki nahi hai.</li>`;
+
+      pendingUl.querySelectorAll(".done-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          snapshotJob();
+          const idx = Number(btn.dataset.done);
+          job.pending.splice(idx, 1);
+          render();
+          statusLabel.textContent = "Pending item poora mark kar diya gaya.";
+        });
+      });
+
+      briefText.textContent = job.briefing;
+
+      if (job.correction) {
+        correctionBox.innerHTML = `Self-correction samjha gaya: <del>${esc(job.correction.dropped)}</del> → <ins>${esc(job.correction.kept)}</ins>`;
+        correctionBox.classList.add("show");
+      } else {
+        correctionBox.innerHTML = "";
+        correctionBox.classList.remove("show");
+      }
+    }
+
+    function splitCorrection(text) {
+      const cueRegex = /\b(nahi[- ]nahi|nhi[- ]nhi|sorry|matlab|balki|ruk[oa])\b/i;
+      const match = text.match(cueRegex);
+      if (!match) {
+        return { dropped: "", kept: text.trim() };
+      }
+      const idx = match.index;
+      const dropped = text.slice(0, idx).replace(/[,.\s-]+$/g, "").trim();
+      const kept = text.slice(idx + match[0].length).replace(/^[,.\s-]+/g, "").trim();
+      return { dropped, kept: kept || text.trim() };
+    }
+
+    function parseTime(part) {
+      const m = part.match(/\b(\d{1,2}(?::\d{2})?)\s*(baje|am|pm)?\b/i);
+      if (!m) return null;
+      let day = "";
+      if (/\bkal\b/i.test(part)) day = "Kal ";
+      else if (/\baaj\b/i.test(part)) day = "Aaj ";
+
+      let period = "";
+      if (/\bsubah\b/i.test(part)) period = " subah";
+      else if (/\bdopahar\b/i.test(part)) period = " dopahar";
+      else if (/\bshaam\b/i.test(part)) period = " shaam";
+      else if (/\braat\b/i.test(part)) period = " raat";
+
+      const suffix = m[2] && /am|pm/i.test(m[2]) ? " " + m[2].toUpperCase() : " baje";
+      return `${day}${m[1]}${suffix}${period}`.trim();
+    }
+
+    function handleUpdate(raw, confidence = 0.94) {
+      const clean = raw.trim();
+      if (!clean) return;
+
+      const job = state.jobs[state.activeJob];
+      const { dropped, kept } = splitCorrection(clean);
+
+      const critical = /changeover|switch|inverter|wire|baje|am|pm|left|right/i.test(kept);
+      const unsure = /\b(shyd|shayad|pata nahi|clear nahi|pakka nahi)\b/i.test(kept);
+
+      if (confidence < 0.65 || (unsure && critical)) {
+        clarifyPrompt.textContent = `Yeh baat thodi unclear lagi ("${kept}"). Sahi karke confirm karein:`;
+        clarifyField.value = kept;
+        clarifyBox.classList.add("show");
+        statusLabel.textContent = "Confirm karne ke liye ruka hai.";
+        speakOut("Yeh detail thodi unclear hai, kripya confirm karein.");
+        return;
+      }
+
+      snapshotJob();
+      clarifyBox.classList.remove("show");
+      job.correction = dropped ? { dropped, kept } : null;
+
+      const clauses = kept
+        .split(/,| aur | and |\./i)
+        .map(c => c.trim())
+        .filter(Boolean);
+
+      let conflictText = "";
+
+      for (const clause of clauses) {
+        if (/mat\s+(kaatna|chhuna|band\s+karna|todna)|do not|avoid|wire/i.test(clause)) {
+          if (!job.rules.includes(clause)) {
+            job.rules.unshift(clause);
+          }
+        }
+
+        const timeParsed = parseTime(clause);
+        if (timeParsed || /\b(aana|shift|timing|time|baje)\b/i.test(clause)) {
+          const nextTime = timeParsed || clause;
+          if (job.shifts.length > 0 && job.shifts[0] !== nextTime) {
+            conflictText = `Pehle "${job.shifts[0]}" tha, ab badal kar "${nextTime}" ho gaya hai.`;
+          }
+          job.shifts = [nextTime];
+        }
+
+        if (/confirm\s+nahi|pending|baaki|check\s+karna|changeover/i.test(clause)) {
+          const pendingNote = clause.replace(/abhi\s+confirm\s+nahi\s+hua/i, "confirmation pending").trim();
+          if (!job.pending.includes(pendingNote)) {
+            job.pending.push(pendingNote);
+          }
+        }
+      }
+
+      showConflict(conflictText);
+      render();
+
+      if (conflictText) {
+        statusLabel.textContent = "Timing clash ke saath save hua.";
+        speakOut(`Dhyan dein, ${conflictText}`);
+      } else {
+        statusLabel.textContent = "Update save ho gaya.";
+        speakOut("Update save ho gaya hai.");
+      }
+    }
+
+    function runPreWorkCheck() {
+      const job = state.jobs[state.activeJob];
+      if (!job.rules.length && !job.shifts.length && !job.pending.length) {
+        const quiet = "Sab clear hai — koi warning, timing badlav ya pending jaanch nahi hai.";
+        job.briefing = quiet;
+        render();
+        statusLabel.textContent = "Koi pending baat nahi hai.";
+        return;
+      }
+
+      const lineOne = [];
+      if (job.rules.length) lineOne.push(job.rules[0]);
+      if (job.shifts.length) lineOne.push(`Samay: ${job.shifts[0]}`);
+
+      const lineTwo = job.pending.length
+        ? `Baaki jaanch: ${job.pending.join("; ")}.`
+        : "Koi pending jaanch nahi hai.";
+
+      const speech = `${lineOne.join(" | ")}. ${lineTwo}`.trim();
+      job.briefing = speech;
+      render();
+      statusLabel.textContent = "Pre-work briefing taiyar.";
+      speakOut(speech);
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    let isRec = false;
+
+    if (SpeechRec) {
+      rec = new SpeechRec();
+      rec.lang = "hi-IN";
+      rec.interimResults = false;
+
+      rec.onstart = () => {
+        isRec = true;
+        speakBtn.classList.add("listening");
+        speakBtn.querySelector(".big-title").textContent = "Sun Raha Hoon...";
+        statusLabel.textContent = "Aaram se bolein...";
+        setWaveActive(true);
+      };
+
+      rec.onresult = (e) => {
+        const res = e.results[0][0];
+        transcriptArea.value = res.transcript;
+        const conf = typeof res.confidence === "number" && res.confidence > 0 ? res.confidence : 0.85;
+        handleUpdate(res.transcript, conf);
+      };
+
+      rec.onerror = (e) => {
+        statusLabel.textContent = `Mic issue (${e.error}) — likh kar ya sample se chala sakte hain.`;
+      };
+
+      rec.onend = () => {
+        isRec = false;
+        speakBtn.classList.remove("listening");
+        speakBtn.querySelector(".big-title").textContent = "Bol Kar Jodein";
+        setWaveActive(false);
+      };
+    } else {
+      statusLabel.textContent = "Is browser mein mic API nahi hai; type ya sample use karein.";
+    }
+
+    speakBtn.addEventListener("click", () => {
+      if (!rec) {
+        transcriptArea.focus();
+        return;
+      }
+      isRec ? rec.stop() : rec.start();
+    });
+
+    checkBtn.addEventListener("click", runPreWorkCheck);
+
+    muteBtn.addEventListener("click", () => {
+      state.muted = !state.muted;
+      muteBtn.textContent = state.muted ? "Voice: OFF" : "Voice: ON";
+      if (state.muted && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        setWaveActive(false);
+      }
+    });
+
+    fontBtn.addEventListener("click", () => {
+      state.largeText = !state.largeText;
+      document.body.classList.toggle("large-text", state.largeText);
+      fontBtn.textContent = state.largeText ? "A" : "A+";
+    });
+
+    jobSelect.addEventListener("change", (e) => {
+      state.activeJob = e.target.value;
+      showConflict("");
+      clarifyBox.classList.remove("show");
+      render();
+      statusLabel.textContent = `Kaam badla: ${state.jobs[state.activeJob].title}`;
+    });
+
+    applyBtn.addEventListener("click", () => handleUpdate(transcriptArea.value, 0.95));
+
+    undoBtn.addEventListener("click", () => {
+      const prev = state.history.pop();
+      if (!prev) {
+        statusLabel.textContent = "Undo karne ke liye koi purana step nahi hai.";
+        return;
+      }
+      state.activeJob = prev.jobId;
+      jobSelect.value = prev.jobId;
+      state.jobs[prev.jobId] = prev.data;
+      showConflict("");
+      render();
+      statusLabel.textContent = "Pichhla badlav undo ho gaya.";
+    });
+
+    clarifyConfirm.addEventListener("click", () => {
+      const fixed = clarifyField.value.trim();
+      if (!fixed) return;
+      clarifyBox.classList.remove("show");
+      transcriptArea.value = fixed;
+      handleUpdate(fixed, 0.99);
+    });
+
+    clarifyCancel.addEventListener("click", () => {
+      clarifyBox.classList.remove("show");
+      statusLabel.textContent = "Unclear baat chhod di gayi.";
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        state.activeJob = "soni";
+        jobSelect.value = "soni";
+        const key = chip.dataset.sample;
+
+        if (key === "soni") {
+          const sample = "Soni ji ke bedroom mein right switchboard ke peeche inverter wire mat kaatna, aaj shaam 6 baje... nahi-nahi, kal subah 9:30 baje aana hai, changeover switch abhi confirm nahi hua.";
+          transcriptArea.value = sample;
+          handleUpdate(sample, 0.92);
+        } else if (key === "conflict") {
+          const sample = "Kal dopahar 2 baje aana hai";
+          transcriptArea.value = sample;
+          handleUpdate(sample, 0.92);
+        } else if (key === "uncertain") {
+          const sample = "changeover switch shyd clear nahi hai";
+          transcriptArea.value = sample;
+          handleUpdate(sample, 0.5);
+        }
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
