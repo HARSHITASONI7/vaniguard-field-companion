@@ -11,3 +11,4 @@ A zero-dependency, browser-native voice-first field companion built for Indian s
 1. Open `index.html` in Chrome or Edge (or run via VS Code Live Server / GitHub Pages).
 2. Use **Bol Kar Jodein** (`Web Speech API` with `hi-IN`), type/edit in the transcript box, or click a sample preset.
 3. Tap **Pre-Work Check** before starting work.
+4. "Run with Docker"
