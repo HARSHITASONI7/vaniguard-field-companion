@@ -1,14 +1,20 @@
-# VaniGuard — Apna Field Voice Companion
+# VaniGuard — Voice Field Companion
 
-A zero-dependency, browser-native voice-first field companion built for Indian service workers (electricians, plumbers, and technicians) across age groups.
+**Team:** HARSHITA's TRUST  
+**Lead:** Harshita Soni  
+**Theme:** Livelihoods and Small Business  
 
-## Key Capabilities
-- **Hinglish Self-Correction:** Resolves mid-sentence corrections (such as time shifts) and shows what was replaced vs. kept.
-- **Conflict & Uncertainty Guards:** Alerts on schedule/timing clashes and asks for quick confirmation on low-confidence or unclear details.
-- **Pre-Work Check:** Delivers a concise 2-line briefing (safety rules, schedule shifts, and pending items) with voice output (`SpeechSynthesis`), mute toggle, `A+` text size, `Undo`, and `Ho Gaya` completion actions.
+VaniGuard is a zero-API-key, voice-first Hinglish field companion built for electricians, plumbers, repair technicians, and small service businesses. It captures mid-work voice updates, resolves mid-sentence timing self-corrections, detects schedule clashes, and delivers a concise 2-line pre-work safety and timing briefing.
 
-## Run Locally (No API Keys Required)
-1. Open `index.html` in Chrome or Edge (or run via VS Code Live Server / GitHub Pages).
-2. Use **Bol Kar Jodein** (`Web Speech API` with `hi-IN`), type/edit in the transcript box, or click a sample preset.
-3. Tap **Pre-Work Check** before starting work.
-4. "Run with Docker"
+## Key Features
+
+- **Mid-Sentence Self-Correction Parsing:** Automatically discards superseded timings/details and preserves the final intent with a transparent diff view.
+- **Schedule Clash Detection:** Alerts technicians immediately when a new update conflicts with an existing site timing.
+- **Pre-Work Spoken & Visual Check:** Summarizes critical do-not safety rules, active schedule shifts, and pending confirmations in two clear lines.
+- **Accessible & Resilient Fallback Design:** Supports `HI/EN` UI labels, `A+` enlarged text mode, `Voice: ON/OFF` toggle, `Undo`, `Ho Gaya` completion tracking, and full manual transcript editing when browser speech APIs or microphones are unavailable.
+- **Zero-Secret-Key Architecture:** Runs completely client-side using browser-native Web Speech APIs (`SpeechRecognition` and `SpeechSynthesis`) with zero external API keys or paid cloud dependencies.
+
+## Run Locally with One Command (Docker)
+
+```bash
+docker compose up
